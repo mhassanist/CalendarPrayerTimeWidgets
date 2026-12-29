@@ -9,10 +9,7 @@ final class CityStore: Sendable {
   private let lineStarts: [Int]
 
   private init() {
-    // The installed app keeps the list in its own resources; tests use the package's bundle.
-    let url =
-      Bundle.main.url(forResource: "cities", withExtension: "tsv")
-      ?? Bundle.module.url(forResource: "cities", withExtension: "tsv")
+    let url = Bundle.appResource("cities", "tsv")
     let data = url.flatMap { try? Data(contentsOf: $0) } ?? Data()
     bytes = [UInt8](data)
     var starts = [0]

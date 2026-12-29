@@ -46,7 +46,8 @@ struct WidgetView: View {
     case .prayer:
       PrayerCard(
         schedule: PrayerSchedule(
-          now: time.now, city: settings.city, options: settings.prayerOptions))
+          now: time.now, city: settings.city, options: settings.prayerOptions),
+        soonMinutes: settings.soonMinutes)
     case .clock: ClockCard(now: time.now)
     case .calendar: CalendarCard(now: time.now)
     }
@@ -55,6 +56,7 @@ struct WidgetView: View {
 
 struct PrayerCard: View {
   let schedule: PrayerSchedule
+  let soonMinutes: Int
 
   var body: some View {
     let next = schedule.next
@@ -70,12 +72,12 @@ struct PrayerCard: View {
       .padding(.top, 16)
 
       // The countdown leads, so the card isn't mistaken for a clock.
-      // Red when the next prayer is 30 minutes away or less.
+      // It turns red shortly before the prayer.
       Text(schedule.countdown)
         .font(.system(size: 52, weight: .light))
         .monospacedDigit()
         .tracking(-1)
-        .foregroundStyle(schedule.isSoon ? Palette.red : Palette.orange)
+        .foregroundStyle(schedule.isSoon(within: soonMinutes) ? Palette.red : Palette.orange)
         .padding(.top, 8)
 
       Text(

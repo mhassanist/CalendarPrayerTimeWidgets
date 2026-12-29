@@ -27,6 +27,7 @@ final class SettingsWindow {
   /// Draws the window's contents to a PNG without showing it, for checking the design.
   func snapshot(to path: String) {
     guard let view = window.contentView else { return }
+    window.setContentSize(NSSize(width: 500, height: 1130))
     // Gives the city search time to finish.
     RunLoop.main.run(until: Date().addingTimeInterval(2))
     view.layoutSubtreeIfNeeded()
@@ -47,10 +48,13 @@ struct SettingsView: View {
   var body: some View {
     Form {
       locationSection
+      Section("Show widgets") {
+        WidgetToggles(settings: settings)
+      }
       methodSection
       timesSection
-      Section("Widgets") {
-        WidgetToggles(settings: settings)
+      reminderSection
+      Section("General") {
         Toggle(
           "Launch at Login",
           isOn: Binding(
@@ -146,6 +150,22 @@ struct SettingsView: View {
       Text("Use the arrows to match your local mosque.")
         .font(.footnote)
         .foregroundStyle(.secondary)
+    }
+  }
+
+  private var reminderSection: some View {
+    Section("Before and at prayer time") {
+      Stepper(value: $settings.soonMinutes, in: 0...120, step: 5) {
+        LabeledContent(
+          "Turn the countdown red",
+          value: settings.soonMinutes == 0 ? "Never" : "\(settings.soonMinutes) min before")
+      }
+      Toggle("Play a soft sound at prayer time", isOn: $settings.playsSound)
+      if settings.playsSound {
+        LabeledContent("Sound") {
+          Button("Listen") { PrayerSound.play() }
+        }
+      }
     }
   }
 

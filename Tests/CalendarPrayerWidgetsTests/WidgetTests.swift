@@ -26,7 +26,10 @@ final class WidgetTests: XCTestCase {
       ["5:18", "6:51", "11:58", "2:46", "5:05", "6:28"])
     XCTAssertEqual(schedule.next.prayer, .asr)
     XCTAssertEqual(schedule.countdown, "in 2h 19m")
-    XCTAssertFalse(schedule.isSoon)
+    XCTAssertFalse(schedule.isSoon(within: 30))
+    XCTAssertFalse(schedule.isSoon(within: 138))
+    XCTAssertTrue(schedule.isSoon(within: 139))
+    XCTAssertFalse(schedule.isSoon(within: 0))
   }
 
   func testAfterIshaTheNextPrayerIsTomorrowsFajr() {
@@ -68,6 +71,10 @@ final class WidgetTests: XCTestCase {
     XCTAssertTrue(settings.isFirstLaunch)
     XCTAssertEqual(settings.city, .mecca)
     XCTAssertEqual(settings.visible, Set(WidgetKind.allCases))
+    XCTAssertEqual(settings.soonMinutes, 30)
+    XCTAssertFalse(settings.playsSound)
+    settings.soonMinutes = 0
+    settings.playsSound = true
     settings.setVisible(false, .clock)
     settings.city = CityStore.shared.search("london")[0]
     settings.prayerOptions.method = .karachi
@@ -77,8 +84,52 @@ final class WidgetTests: XCTestCase {
     let reopened = WidgetSettings(defaults: defaults) { .mecca }
     XCTAssertFalse(reopened.isFirstLaunch)
     XCTAssertEqual(reopened.visible, [.prayer, .calendar])
+    XCTAssertEqual(reopened.soonMinutes, 0)
+    XCTAssertTrue(reopened.playsSound)
     XCTAssertEqual(reopened.city, settings.city)
     XCTAssertEqual(reopened.prayerOptions, settings.prayerOptions)
+  }
+
+  /// On this day in Cairo: sunrise 6:51, Asr 2:46 PM.
+  @MainActor
+  func testSoundPlaysOncePerPrayerAndNotLate() {
+    func arrived(_ previous: String, _ now: String, seconds: Double = 0) -> Prayer? {
+      PrayerSound.prayerArrived(
+        since: date("2026-12-29 \(previous)"),
+        now: date("2026-12-29 \(now)").addingTimeInterval(seconds),
+        city: LegacyCities.cairo, options: PrayerOptions())
+    }
+    XCTAssertNil(arrived("14:44", "14:45"))
+    XCTAssertEqual(arrived("14:45", "14:46", seconds: 0.01), .asr)
+    XCTAssertNil(arrived("14:46", "14:47"), "already played")
+    XCTAssertNil(arrived("06:50", "06:51"), "sunrise isn't a prayer")
+    XCTAssertEqual(arrived("09:00", "14:46", seconds: 40), .asr, "woke up just after")
+    XCTAssertNil(arrived("09:00", "15:10"), "woke up long after")
+  }
+
+  @MainActor
+  func testSoundOnlyPlaysWhenTurnedOn() {
+    let settings = WidgetSettings(defaults: temporaryDefaults()) { LegacyCities.cairo }
+    let time = TimeModel(now: date("2026-12-29 14:45"))
+    var plays = 0
+    let sound = PrayerSound(time: time, settings: settings) { plays += 1 }
+
+    time.set(date("2026-12-29 14:46"))
+    XCTAssertEqual(plays, 0)
+
+    settings.playsSound = true
+    time.set(date("2026-12-29 14:45"))
+    time.set(date("2026-12-29 14:46"))
+    time.set(date("2026-12-29 14:46"))
+    time.set(date("2026-12-29 14:47"))
+    XCTAssertEqual(plays, 1)
+    withExtendedLifetime(sound) {}
+  }
+
+  func testChimeCanBePlayed() throws {
+    let url = try XCTUnwrap(Bundle.appResource("chime", "m4a"))
+    let sound = try XCTUnwrap(NSSound(contentsOf: url, byReference: true))
+    XCTAssertEqual(sound.duration, 3.25, accuracy: 0.2)
   }
 
   @MainActor

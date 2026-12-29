@@ -6,6 +6,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
   let settings: WidgetSettings
   private let time = TimeModel()
   private var windows: WidgetWindows?
+  private var prayerSound: PrayerSound?
   private lazy var settingsWindow = SettingsWindow(time: time, settings: settings)
 
   override init() {
@@ -17,6 +18,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
   func applicationDidFinishLaunching(_ notification: Notification) {
     time.start()
     windows = WidgetWindows(time: time, settings: settings) { [weak self] in self?.openSettings() }
+    prayerSound = PrayerSound(time: time, settings: settings)
     if settings.isFirstLaunch { openSettings() }
   }
 

@@ -20,7 +20,7 @@ Needs macOS 14 or later, on Apple silicon or Intel.
 
 ## Widgets
 
-- **Prayer Times:** a countdown to the next prayer, plus today's times. It turns red in the last 30 minutes.
+- **Prayer Times:** a countdown to the next prayer, plus today's times. It turns red in the last 30 minutes, or whenever you choose.
 - **Clock:** the day, date and time.
 - **Calendar:** the current month with today highlighted.
 
@@ -45,6 +45,7 @@ On first launch the app picks a large city in your Mac's time zone. Open **Setti
 - **Asr:** standard or Hanafi.
 - **Far from the equator:** how to set Fajr and Isha where nights are very short.
 - **Adjustments:** add or remove minutes from each time.
+- **Sound:** an optional soft wooden sound at each prayer time. It's off until you turn it on.
 
 Everything is calculated on your Mac, with no internet connection or location permission. Calculated times can differ from local timetables by a few minutes, so compare them with your mosque and adjust if needed.
 

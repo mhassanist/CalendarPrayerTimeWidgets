@@ -11,7 +11,7 @@ let package = Package(
     .executableTarget(
       name: "CalendarPrayerWidgets",
       dependencies: [.product(name: "Adhan", package: "adhan-swift")],
-      resources: [.copy("Resources/cities.tsv")]),
+      resources: [.copy("Resources/cities.tsv"), .copy("Resources/chime.m4a")]),
     .testTarget(name: "CalendarPrayerWidgetsTests", dependencies: ["CalendarPrayerWidgets"]),
   ]
 )

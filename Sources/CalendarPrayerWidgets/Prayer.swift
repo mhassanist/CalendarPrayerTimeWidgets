@@ -58,7 +58,9 @@ struct PrayerSchedule {
     next = upcoming.compactMap { $0 }.first ?? days[2][0]
   }
 
-  var isSoon: Bool { next.date.timeIntervalSince(now) <= 30 * 60 }
+  func isSoon(within minutes: Int) -> Bool {
+    next.date.timeIntervalSince(now) <= Double(minutes) * 60
+  }
 
   var countdown: String {
     let minutes = Int((next.date.timeIntervalSince(now) / 60).rounded(.up))

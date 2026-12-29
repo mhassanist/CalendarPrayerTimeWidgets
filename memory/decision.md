@@ -7,3 +7,5 @@
 - **2026-12-29:** Adhan 1.5.0 replaces our own prayer calculation. The Egyptian method rounds up and drops Adhan's extra Dhuhr minute, which keeps version 1.0's times to within a minute (Asr differs on about a third of days).
 - **2026-12-29:** Default methods per country are our choice (`PrayerMethod.recommended`), Muslim World League where there's no clear one.
 - **2026-12-29:** MIT licence, chosen by the owner.
+- **2026-12-29:** The prayer sound is our own generated chime (`scripts/make-chime.py`), not a recording: no licensing, and soft by design. Off by default.
+- **2026-12-29:** Prayer sound is a generated wooden "tn tn te" played twice, chosen by the owner over a slow chime and ten free recordings.

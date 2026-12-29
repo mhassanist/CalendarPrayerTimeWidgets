@@ -27,6 +27,8 @@ final class WidgetSettings: ObservableObject {
   static let legacyCityKey = "selectedCity"
   private static let cityKey = "city"
   private static let prayerOptionsKey = "prayerOptions"
+  private static let soonMinutesKey = "soonMinutes"
+  private static let playsSoundKey = "playsSound"
   private let defaults: UserDefaults
 
   @Published private(set) var visible: Set<WidgetKind>
@@ -35,6 +37,13 @@ final class WidgetSettings: ObservableObject {
   }
   @Published var prayerOptions: PrayerOptions {
     didSet { save(prayerOptions, Self.prayerOptionsKey) }
+  }
+  /// The countdown turns red this many minutes before a prayer. Zero means never.
+  @Published var soonMinutes: Int {
+    didSet { defaults.set(soonMinutes, forKey: Self.soonMinutesKey) }
+  }
+  @Published var playsSound: Bool {
+    didSet { defaults.set(playsSound, forKey: Self.playsSoundKey) }
   }
   /// True when the city was only guessed, so the user should get to check it.
   let isFirstLaunch: Bool
@@ -52,6 +61,8 @@ final class WidgetSettings: ObservableObject {
     visible = Set(
       WidgetKind.allCases.filter { defaults.object(forKey: $0.visibilityKey) as? Bool ?? true })
     prayerOptions = Self.load(Self.prayerOptionsKey, from: defaults) ?? PrayerOptions()
+    soonMinutes = defaults.object(forKey: Self.soonMinutesKey) as? Int ?? 30
+    playsSound = defaults.bool(forKey: Self.playsSoundKey)
 
     let saved: City? = Self.load(Self.cityKey, from: defaults)
     let previous = saved ?? Self.legacyCity(in: defaults)

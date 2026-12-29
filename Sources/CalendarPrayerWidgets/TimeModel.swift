@@ -30,8 +30,12 @@ final class TimeModel: ObservableObject {
       forName: NSWorkspace.didWakeNotification, object: nil, queue: .main, using: refresh)
   }
 
+  func set(_ date: Date) {
+    now = date
+  }
+
   private func tick() {
-    now = Date()
+    set(Date())
     timer?.invalidate()
     let timer = Timer(fire: Self.nextMinute(after: now), interval: 0, repeats: false) {
       [weak self] _ in

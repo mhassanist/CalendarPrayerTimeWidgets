@@ -5,7 +5,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 NAME="CalendarPrayerWidgets"
-VERSION="1.1.0"
+VERSION="1.2.0"
 APP="dist/$NAME.app"
 ARCHS=(--arch arm64 --arch x86_64)
 
@@ -15,7 +15,7 @@ BIN="$(swift build -c release "${ARCHS[@]}" --show-bin-path)"
 rm -rf "$APP" "dist/$NAME.zip"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN/$NAME" "$APP/Contents/MacOS/$NAME"
-cp "Sources/$NAME/Resources/cities.tsv" THIRD-PARTY-NOTICES.md "$APP/Contents/Resources/"
+cp "Sources/$NAME/Resources/"* THIRD-PARTY-NOTICES.md "$APP/Contents/Resources/"
 cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
