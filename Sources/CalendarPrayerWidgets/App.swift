@@ -1,0 +1,80 @@
+import AppKit
+import SwiftUI
+
+@MainActor
+final class AppDelegate: NSObject, NSApplicationDelegate {
+  let settings: WidgetSettings
+  private let time = TimeModel()
+  private var windows: WidgetWindows?
+
+  override init() {
+    WidgetSettings.importLegacy(into: .standard) { UserDefaults(suiteName: $0.legacyDomain) }
+    settings = WidgetSettings()
+    super.init()
+  }
+
+  func applicationDidFinishLaunching(_ notification: Notification) {
+    time.start()
+    windows = WidgetWindows(time: time, settings: settings)
+  }
+
+  /// Opening the app again with everything hidden brings the widgets back,
+  /// in case the menu bar icon has no room to show.
+  func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
+    if settings.visible.isEmpty {
+      for kind in WidgetKind.allCases { settings.setVisible(true, kind) }
+    }
+    return false
+  }
+}
+
+struct WidgetsApp: App {
+  @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
+
+  var body: some Scene {
+    MenuBarExtra("Calendar & Prayer Widgets", systemImage: "calendar.badge.clock") {
+      SettingsMenu(settings: delegate.settings)
+    }
+  }
+}
+
+@main
+enum Main {
+  @MainActor
+  static func main() {
+    let arguments = CommandLine.arguments
+    if arguments.contains("--enable-launch-at-login") {
+      let succeeded = WidgetSettings().setLaunchAtLogin(true)
+      print("Launch at Login: \(succeeded ? "on" : "failed")")
+      exit(succeeded ? 0 : 1)
+    }
+    if let i = arguments.firstIndex(of: "--snapshot"), i + 1 < arguments.count {
+      snapshot(to: arguments[i + 1])
+      return
+    }
+    WidgetsApp.main()
+  }
+
+  /// Renders all three cards to a PNG, for checking the design.
+  @MainActor
+  private static func snapshot(to path: String) {
+    let time = TimeModel()
+    let settings = WidgetSettings()
+    let renderer = ImageRenderer(
+      content: VStack(spacing: 16) {
+        ForEach(WidgetKind.allCases) { WidgetView(kind: $0, time: time, settings: settings) }
+      }
+      .padding(30)
+      .background(
+        LinearGradient(
+          colors: [
+            Color(red: 0.16, green: 0.24, blue: 0.45), Color(red: 0.72, green: 0.42, blue: 0.42),
+          ],
+          startPoint: .top, endPoint: .bottom)))
+    renderer.scale = 2
+    guard let tiff = renderer.nsImage?.tiffRepresentation,
+      let png = NSBitmapImageRep(data: tiff)?.representation(using: .png, properties: [:])
+    else { return }
+    try? png.write(to: URL(fileURLWithPath: path))
+  }
+}
