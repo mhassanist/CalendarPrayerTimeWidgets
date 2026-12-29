@@ -1,0 +1,32 @@
+1. SCREEN RECORDING
+[ADD LINK: screen recording on a physical Mac, starting with the app launch]
+The app has no login, registration, accounts, user-generated content or paid content, so the recording doesn't show those.
+
+2. PURPOSE AND AUDIENCE
+A desktop utility for Muslims who use a Mac. It shows the time left until the next prayer, today's prayer times, a clock and a month calendar, so people don't need to open a website or phone app during the day.
+
+3. HOW TO USE IT
+No login or demo account is needed.
+- This is a menu bar app, so it has no Dock icon. Look for the calendar icon in the menu bar.
+- On first launch, Settings opens and three cards appear on the desktop, at the right edge of the screen. The cards sit BEHIND other windows by design. If you can't see them, minimise your windows or press Fn+F11 to show the desktop.
+- Drag a card to move it. Right-click a card for its menu.
+- City: in Settings, type "London" in the search box and click a result. The prayer card updates immediately.
+- Calculation: change Method or Asr in Settings, and "Today's times" updates.
+- Sound: turn on "Play a soft sound at prayer time", then press Listen. It is off by default.
+- Launch at Login is off by default and only changes when the user turns it on.
+- If the menu bar icon has no room to show, open the app again to see Settings.
+The cards are the app's own windows, not WidgetKit widgets, so they don't appear in the macOS widget gallery.
+
+4. EXTERNAL SERVICES
+None. The app makes no network connections and has no network entitlement. It has no analytics, ads, payments or AI. Two items are built into the app:
+- Adhan, an open source library that calculates prayer times on the Mac.
+- A city list from GeoNames, stored inside the app.
+
+5. REGIONAL DIFFERENCES
+Features and content are the same everywhere. With the Automatic method, the default calculation depends on the country of the chosen city, and the user can change it. The app is not offered in mainland China because we do not hold the local licences that may be required there.
+
+6. REGULATED INDUSTRIES AND THIRD-PARTY MATERIAL
+Not a regulated industry. Third-party material is used under its licence, and the notices are included in the app:
+- Adhan: MIT licence.
+- GeoNames city data: Creative Commons Attribution 4.0, credited in Settings.
+The app icon and sound are our own work.

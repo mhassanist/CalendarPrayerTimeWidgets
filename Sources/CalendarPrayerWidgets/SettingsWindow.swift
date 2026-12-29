@@ -31,7 +31,15 @@ final class SettingsWindow {
     // Gives the city search time to finish.
     RunLoop.main.run(until: Date().addingTimeInterval(2))
     view.layoutSubtreeIfNeeded()
-    guard let image = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { return }
+    // Twice the size in points, for a sharp image whatever screen is attached.
+    guard
+      let image = NSBitmapImageRep(
+        bitmapDataPlanes: nil, pixelsWide: Int(view.bounds.width * 2),
+        pixelsHigh: Int(view.bounds.height * 2), bitsPerSample: 8, samplesPerPixel: 4,
+        hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0,
+        bitsPerPixel: 0)
+    else { return }
+    image.size = view.bounds.size
     view.cacheDisplay(in: view.bounds, to: image)
     try? image.representation(using: .png, properties: [:])?
       .write(to: URL(fileURLWithPath: path))

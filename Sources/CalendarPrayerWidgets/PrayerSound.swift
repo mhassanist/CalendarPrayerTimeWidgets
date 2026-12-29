@@ -4,8 +4,12 @@ import Combine
 extension Bundle {
   /// The installed app keeps files in its own resources; tests use the package's bundle.
   static func appResource(_ name: String, _ fileExtension: String) -> URL? {
-    main.url(forResource: name, withExtension: fileExtension)
-      ?? module.url(forResource: name, withExtension: fileExtension)
+    if let url = main.url(forResource: name, withExtension: fileExtension) { return url }
+    #if SWIFT_PACKAGE
+      return module.url(forResource: name, withExtension: fileExtension)
+    #else
+      return nil
+    #endif
   }
 }
 

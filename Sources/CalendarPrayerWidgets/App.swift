@@ -52,9 +52,11 @@ enum Main {
   @MainActor
   static func main() {
     let arguments = CommandLine.arguments
-    if arguments.contains("--enable-launch-at-login") {
-      let succeeded = WidgetSettings().setLaunchAtLogin(true)
-      print("Launch at Login: \(succeeded ? "on" : "failed")")
+    for (argument, enabled) in [
+      ("--enable-launch-at-login", true), ("--disable-launch-at-login", false),
+    ] where arguments.contains(argument) {
+      let succeeded = WidgetSettings().setLaunchAtLogin(enabled)
+      print("Launch at Login: \(succeeded ? (enabled ? "on" : "off") : "failed")")
       exit(succeeded ? 0 : 1)
     }
     if let i = arguments.firstIndex(of: "--snapshot"), i + 1 < arguments.count {

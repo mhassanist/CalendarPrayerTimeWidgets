@@ -5,7 +5,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 NAME="CalendarPrayerWidgets"
-VERSION="1.2.0"
+VERSION="$(cat VERSION)"
 APP="dist/$NAME.app"
 ARCHS=(--arch arm64 --arch x86_64)
 
@@ -15,7 +15,8 @@ BIN="$(swift build -c release "${ARCHS[@]}" --show-bin-path)"
 rm -rf "$APP" "dist/$NAME.zip"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN/$NAME" "$APP/Contents/MacOS/$NAME"
-cp "Sources/$NAME/Resources/"* THIRD-PARTY-NOTICES.md "$APP/Contents/Resources/"
+cp "Sources/$NAME/Resources/"* THIRD-PARTY-NOTICES.md packaging/AppIcon.icns \
+  "$APP/Contents/Resources/"
 cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -23,6 +24,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>CFBundleIdentifier</key><string>local.calendarprayerwidgets</string>
   <key>CFBundleName</key><string>$NAME</string>
   <key>CFBundleExecutable</key><string>$NAME</string>
+  <key>CFBundleIconFile</key><string>AppIcon</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleShortVersionString</key><string>$VERSION</string>
   <key>LSMinimumSystemVersion</key><string>14.0</string>

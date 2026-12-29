@@ -9,3 +9,6 @@
 - **2026-12-29:** MIT licence, chosen by the owner.
 - **2026-12-29:** The prayer sound is our own generated chime (`scripts/make-chime.py`), not a recording: no licensing, and soft by design. Off by default.
 - **2026-12-29:** Prayer sound is a generated wooden "tn tn te" played twice, chosen by the owner over a slow chime and ten free recordings.
+- **2026-12-29:** App icon is three small cards like the widgets (`scripts/make-icon.swift`), chosen by the owner from four, with a simpler drawing at 16 and 32 pixels.
+- **2026-12-29:** The Mac App Store build will use the App Sandbox (`packaging/sandbox.entitlements`). It needs no other permissions. The GitHub build stays unsandboxed, so existing users keep their settings.
+- **2026-12-29:** The store version is built with Xcode (`AppStore.xcodeproj`) for proper signing and upload; the GitHub version still uses `build.sh`. Both read `VERSION` and share all code. They have different bundle IDs, so settings don't carry over.
