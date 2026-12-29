@@ -1,5 +1,5 @@
 1. SCREEN RECORDING
-[ADD LINK: screen recording on a physical Mac, starting with the app launch]
+Attached: a 31-second recording on a physical Mac running macOS 26.6.2. It shows opening the app from Spotlight while its cards are already on the desktop, the three cards, turning cards off and on from the menu bar icon, and the Settings window, including the Listen button for the optional sound. It was recorded with version 1.2.0; the cards and settings in 1.3.0 are the same. The recording has no audio.
 The app has no login, registration, accounts, user-generated content or paid content, so the recording doesn't show those.
 
 2. PURPOSE AND AUDIENCE
