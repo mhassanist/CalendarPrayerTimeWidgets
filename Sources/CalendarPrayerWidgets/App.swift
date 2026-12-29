@@ -6,6 +6,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
   let settings: WidgetSettings
   private let time = TimeModel()
   private var windows: WidgetWindows?
+  private lazy var settingsWindow = SettingsWindow(time: time, settings: settings)
 
   override init() {
     WidgetSettings.importLegacy(into: .standard) { UserDefaults(suiteName: $0.legacyDomain) }
@@ -15,15 +16,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
   func applicationDidFinishLaunching(_ notification: Notification) {
     time.start()
-    windows = WidgetWindows(time: time, settings: settings)
+    windows = WidgetWindows(time: time, settings: settings) { [weak self] in self?.openSettings() }
+    if settings.isFirstLaunch { openSettings() }
   }
 
-  /// Opening the app again with everything hidden brings the widgets back,
-  /// in case the menu bar icon has no room to show.
+  func openSettings() {
+    settingsWindow.show()
+  }
+
+  /// Opening the app again shows the settings, in case the menu bar icon has no
+  /// room to show, and brings the widgets back if they're all hidden.
   func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
     if settings.visible.isEmpty {
       for kind in WidgetKind.allCases { settings.setVisible(true, kind) }
     }
+    openSettings()
     return false
   }
 }
@@ -33,7 +40,7 @@ struct WidgetsApp: App {
 
   var body: some Scene {
     MenuBarExtra("Calendar & Prayer Widgets", systemImage: "calendar.badge.clock") {
-      SettingsMenu(settings: delegate.settings)
+      SettingsMenu(settings: delegate.settings, openSettings: delegate.openSettings)
     }
   }
 }
@@ -52,6 +59,12 @@ enum Main {
       snapshot(to: arguments[i + 1])
       return
     }
+    if let i = arguments.firstIndex(of: "--snapshot-settings"), i + 1 < arguments.count {
+      let search = i + 2 < arguments.count ? arguments[i + 2] : ""
+      SettingsWindow(time: TimeModel(), settings: WidgetSettings(), search: search)
+        .snapshot(to: arguments[i + 1])
+      return
+    }
     WidgetsApp.main()
   }
 
@@ -62,7 +75,9 @@ enum Main {
     let settings = WidgetSettings()
     let renderer = ImageRenderer(
       content: VStack(spacing: 16) {
-        ForEach(WidgetKind.allCases) { WidgetView(kind: $0, time: time, settings: settings) }
+        ForEach(WidgetKind.allCases) {
+          WidgetView(kind: $0, time: time, settings: settings, openSettings: {})
+        }
       }
       .padding(30)
       .background(

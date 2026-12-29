@@ -29,6 +29,7 @@ struct WidgetView: View {
   let kind: WidgetKind
   @ObservedObject var time: TimeModel
   @ObservedObject var settings: WidgetSettings
+  let openSettings: () -> Void
 
   var body: some View {
     card
@@ -36,13 +37,16 @@ struct WidgetView: View {
       .contextMenu {
         Button("Hide This Widget") { settings.setVisible(false, kind) }
         Divider()
-        SettingsMenu(settings: settings)
+        SettingsMenu(settings: settings, openSettings: openSettings)
       }
   }
 
   @ViewBuilder private var card: some View {
     switch kind {
-    case .prayer: PrayerCard(schedule: PrayerSchedule(now: time.now, city: settings.city))
+    case .prayer:
+      PrayerCard(
+        schedule: PrayerSchedule(
+          now: time.now, city: settings.city, options: settings.prayerOptions))
     case .clock: ClockCard(now: time.now)
     case .calendar: CalendarCard(now: time.now)
     }
@@ -74,11 +78,15 @@ struct PrayerCard: View {
         .foregroundStyle(schedule.isSoon ? Palette.red : Palette.orange)
         .padding(.top, 8)
 
-      Text("at \(schedule.timeText(next.date)) \(schedule.periodText(next.date))")
-        .font(.system(size: 15, weight: .medium))
-        .monospacedDigit()
-        .foregroundStyle(.white.opacity(0.8))
-        .padding(.top, 2)
+      Text(
+        "at \(schedule.timeText(next.date)) \(schedule.periodText(next.date)) · \(schedule.city.name)"
+      )
+      .lineLimit(1)
+      .padding(.horizontal, 16)
+      .font(.system(size: 15, weight: .medium))
+      .monospacedDigit()
+      .foregroundStyle(.white.opacity(0.8))
+      .padding(.top, 2)
 
       HStack(spacing: 0) {
         ForEach(schedule.today) { item in

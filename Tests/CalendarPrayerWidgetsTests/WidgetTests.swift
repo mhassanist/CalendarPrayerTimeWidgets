@@ -3,7 +3,7 @@ import XCTest
 @testable import CalendarPrayerWidgets
 
 final class WidgetTests: XCTestCase {
-  private let cairo = PrayerSchedule.timeZone
+  private let cairo = TimeZone(identifier: "Africa/Cairo")!
 
   private func date(_ text: String) -> Date {
     let formatter = DateFormatter()
@@ -20,7 +20,7 @@ final class WidgetTests: XCTestCase {
   }
 
   func testPrayerTimesMatchTheOldWidget() {
-    let schedule = PrayerSchedule(now: date("2026-12-29 12:27"), city: egyptianCities[0])
+    let schedule = PrayerSchedule(now: date("2026-12-29 12:27"), city: LegacyCities.cairo)
     XCTAssertEqual(
       schedule.today.map { schedule.timeText($0.date) },
       ["5:18", "6:51", "11:58", "2:46", "5:05", "6:28"])
@@ -31,7 +31,7 @@ final class WidgetTests: XCTestCase {
 
   func testAfterIshaTheNextPrayerIsTomorrowsFajr() {
     let now = date("2026-12-29 23:00")
-    let schedule = PrayerSchedule(now: now, city: egyptianCities[0])
+    let schedule = PrayerSchedule(now: now, city: LegacyCities.cairo)
     XCTAssertEqual(schedule.next.prayer, .fajr)
     XCTAssertGreaterThan(schedule.next.date, now)
   }
@@ -62,29 +62,49 @@ final class WidgetTests: XCTestCase {
   }
 
   @MainActor
-  func testHiddenWidgetsAndCityAreRemembered() {
+  func testChoicesAreRemembered() {
     let defaults = temporaryDefaults()
-    let settings = WidgetSettings(defaults: defaults)
+    let settings = WidgetSettings(defaults: defaults) { .mecca }
+    XCTAssertTrue(settings.isFirstLaunch)
+    XCTAssertEqual(settings.city, .mecca)
     XCTAssertEqual(settings.visible, Set(WidgetKind.allCases))
     settings.setVisible(false, .clock)
-    settings.city = egyptianCities[2]
+    settings.city = CityStore.shared.search("london")[0]
+    settings.prayerOptions.method = .karachi
+    settings.prayerOptions.hanafiAsr = true
+    settings.prayerOptions.adjustments[Prayer.fajr.rawValue] = 3
 
-    let reopened = WidgetSettings(defaults: defaults)
+    let reopened = WidgetSettings(defaults: defaults) { .mecca }
+    XCTAssertFalse(reopened.isFirstLaunch)
     XCTAssertEqual(reopened.visible, [.prayer, .calendar])
-    XCTAssertEqual(reopened.city, egyptianCities[2])
+    XCTAssertEqual(reopened.city, settings.city)
+    XCTAssertEqual(reopened.prayerOptions, settings.prayerOptions)
+  }
+
+  @MainActor
+  func testUpdatingFromVersion1KeepsTheCity() {
+    let picked = temporaryDefaults()
+    picked.set("Luxor", forKey: WidgetSettings.legacyCityKey)
+    XCTAssertEqual(WidgetSettings(defaults: picked) { .mecca }.city.name, "Luxor")
+
+    let neverPicked = temporaryDefaults()
+    neverPicked.set("1 2 3 4", forKey: WidgetKind.clock.frameKey)
+    let settings = WidgetSettings(defaults: neverPicked) { .mecca }
+    XCTAssertEqual(settings.city, LegacyCities.cairo)
+    XCTAssertFalse(settings.isFirstLaunch)
   }
 
   @MainActor
   func testImportCopiesOldValuesButKeepsNewerOnes() {
     let defaults = temporaryDefaults()
     let old = temporaryDefaults()
-    old.set("Luxor", forKey: WidgetSettings.cityKey)
+    old.set("Luxor", forKey: WidgetSettings.legacyCityKey)
     for kind in WidgetKind.allCases { old.set("old \(kind)", forKey: kind.frameKey) }
     defaults.set("newer", forKey: WidgetKind.clock.frameKey)
 
     WidgetSettings.importLegacy(into: defaults) { _ in old }
 
-    XCTAssertEqual(defaults.string(forKey: WidgetSettings.cityKey), "Luxor")
+    XCTAssertEqual(defaults.string(forKey: WidgetSettings.legacyCityKey), "Luxor")
     XCTAssertEqual(defaults.string(forKey: WidgetKind.prayer.frameKey), "old prayer")
     XCTAssertEqual(defaults.string(forKey: WidgetKind.clock.frameKey), "newer")
   }

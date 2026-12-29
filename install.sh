@@ -43,7 +43,7 @@ main() {
   mv "$WORK/app/$NAME.app" "$DEST"
   open "$DEST"
   echo "Installed $DEST"
-  echo "Use the calendar icon in the menu bar to choose widgets, your city and Launch at Login."
+  echo "Use the calendar icon in the menu bar to open Settings and choose your city."
 }
 
 main "$@"

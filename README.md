@@ -1,6 +1,6 @@
 # Calendar & Prayer Time Widgets
 
-Three simple desktop widgets for macOS: prayer times for Egypt, a clock and a calendar.
+Three simple desktop widgets for macOS: prayer times for cities worldwide, a clock and a calendar.
 
 <p align="center">
   <img src="docs/widgets.png" width="390" alt="The prayer times, clock and calendar widgets">
@@ -28,15 +28,25 @@ Needs macOS 14 or later, on Apple silicon or Intel.
 
 - **Move:** drag a widget anywhere on the desktop. It remembers its place.
 - **Show or hide:** click the calendar icon in the menu bar, or right-click a widget.
-- **City and Launch at Login:** in the same menu.
+- **Settings and Launch at Login:** in the same menu.
 
-If every widget is hidden and you can't find the icon, open the app again to bring them back.
+If you can't find the menu bar icon, open the app again. It shows Settings and brings back the widgets if they were all hidden.
 
 ## Prayer times
 
-Times are calculated on your Mac, with no internet connection needed. They use the Egyptian General Authority of Survey method: Fajr 19.5°, Isha 17.5° and standard (Shafi'i) Asr. They are always shown in Cairo time.
+<p align="center">
+  <img src="docs/settings.png" width="500" alt="The settings window with city, calculation method and today's times">
+</p>
 
-Cities: Cairo, Giza, Alexandria, Port Said, Suez, Mansoura, Tanta, Ismailia, Asyut, Luxor, Aswan, Hurghada and Sharm El Sheikh.
+On first launch the app picks a large city in your Mac's time zone. Open **Settings** to check it:
+
+- **City:** search about 65,000 cities and towns, in English and often in Arabic. Times use the city's own time zone.
+- **Method:** chosen by country, or pick one yourself: Muslim World League, Egyptian, Umm al-Qura, Karachi, ISNA, Moonsighting Committee, Diyanet (approximate), Tehran, Dubai, Kuwait, Qatar, Singapore, Malaysia, Indonesia or custom angles.
+- **Asr:** standard or Hanafi.
+- **Far from the equator:** how to set Fajr and Isha where nights are very short.
+- **Adjustments:** add or remove minutes from each time.
+
+Everything is calculated on your Mac, with no internet connection or location permission. Calculated times can differ from local timetables by a few minutes, so compare them with your mosque and adjust if needed.
 
 ## Build from source
 
@@ -52,3 +62,7 @@ swift test
 ## Uninstall
 
 Turn off **Launch at Login** and choose **Quit** in the menu, then delete `CalendarPrayerWidgets.app` from the `Applications` folder in your home folder.
+
+## Credits
+
+Prayer times are calculated by [Adhan](https://github.com/batoulapps/adhan-swift) (MIT). City data is from [GeoNames](https://www.geonames.org) (CC BY 4.0). See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

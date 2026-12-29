@@ -8,10 +8,11 @@ final class WidgetWindows {
   private var windows: [WidgetKind: NSWindow] = [:]
   private var subscription: AnyCancellable?
 
-  init(time: TimeModel, settings: WidgetSettings) {
+  init(time: TimeModel, settings: WidgetSettings, openSettings: @escaping () -> Void) {
     var top = (NSScreen.main?.visibleFrame.maxY ?? 0) - 24
     for kind in WidgetKind.allCases {
-      let window = Self.makeWindow(WidgetView(kind: kind, time: time, settings: settings))
+      let window = Self.makeWindow(
+        WidgetView(kind: kind, time: time, settings: settings, openSettings: openSettings))
       if !window.setFrameUsingName(kind.frameName), let visible = NSScreen.main?.visibleFrame {
         // First run: stack the widgets down the right edge.
         window.setFrameOrigin(
