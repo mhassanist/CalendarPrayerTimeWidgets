@@ -6,3 +6,4 @@
 - **2026-12-29:** Bundled GeoNames list for city search, not Apple's online search or GPS: works offline, sends nothing, needs no permission.
 - **2026-12-29:** Adhan 1.5.0 replaces our own prayer calculation. The Egyptian method rounds up and drops Adhan's extra Dhuhr minute, which keeps version 1.0's times to within a minute (Asr differs on about a third of days).
 - **2026-12-29:** Default methods per country are our choice (`PrayerMethod.recommended`), Muslim World League where there's no clear one.
+- **2026-12-29:** MIT licence, chosen by the owner.

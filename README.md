@@ -66,3 +66,7 @@ Turn off **Launch at Login** and choose **Quit** in the menu, then delete `Calen
 ## Credits
 
 Prayer times are calculated by [Adhan](https://github.com/batoulapps/adhan-swift) (MIT). City data is from [GeoNames](https://www.geonames.org) (CC BY 4.0). See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+
+## Licence
+
+[MIT](LICENSE)
